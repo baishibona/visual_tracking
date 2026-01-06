@@ -1,0 +1,84 @@
+services:
+  # =============================================================================
+  # REALSENSE CAMERA + VINS-FUSION
+  # =============================================================================
+  # Usage: docker compose up realsense
+  realsense:
+    image: bonaiserve/vins-tracking:latest
+    container_name: vins_realsense
+    privileged: true
+    network_mode: host
+    ipc: host
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - ROS_DOMAIN_ID=0
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /dev:/dev
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+    stdin_open: true
+    tty: true
+    shm_size: '2gb'
+    command: >
+      bash -c "
+        source /opt/ros/humble/setup.bash &&
+        source /ros2_ws/install/setup.bash &&
+        ros2 run foxglove_bridge foxglove_bridge --ros-args -p port:=8765 &
+        ros2 launch vins_orbbec_launch vins_realsense.launch.py
+      "
+
+  # =============================================================================
+  # ORBBEC CAMERA + VINS-FUSION
+  # =============================================================================
+  # Usage: docker compose up orbbec
+  orbbec:
+    image: bonaiserve/vins-tracking:latest
+    container_name: vins_orbbec
+    privileged: true
+    network_mode: host
+    ipc: host
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - ROS_DOMAIN_ID=0
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /dev:/dev
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+    stdin_open: true
+    tty: true
+    shm_size: '2gb'
+    command: >
+      bash -c "
+        source /opt/ros/humble/setup.bash &&
+        source /ros2_ws/install/setup.bash &&
+        ros2 run foxglove_bridge foxglove_bridge --ros-args -p port:=8765 &
+        ros2 launch vins_orbbec_launch vins_orbbec.launch.py
+      "
+
+  # =============================================================================
+  # DEVELOPMENT SHELL
+  # =============================================================================
+  # Usage: docker compose run --rm dev
+  dev:
+    image: bonaiserve/vins-tracking:latest
+    container_name: vins_dev
+    privileged: true
+    network_mode: host
+    ipc: host
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - ROS_DOMAIN_ID=0
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /dev:/dev
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+    stdin_open: true
+    tty: true
+    shm_size: '2gb'
+    command: bash

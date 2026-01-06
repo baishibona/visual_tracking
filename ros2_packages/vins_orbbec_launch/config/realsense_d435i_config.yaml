@@ -1,0 +1,77 @@
+%YAML:1.0
+
+#common parameters
+imu: 1
+num_of_cam: 2
+
+imu_topic: "/camera/imu"
+image0_topic: "/camera/infra1/image_rect_raw"
+image1_topic: "/camera/infra2/image_rect_raw"
+output_path: "/tmp/vins_output/"
+
+cam0_calib: "realsense_left_camera.yaml"
+cam1_calib: "realsense_right_camera.yaml"
+image_width: 640
+image_height: 480
+
+# Extrinsic parameter between IMU and Camera.
+estimate_extrinsic: 1   # 0  Have accurate extrinsic parameters (trust factory calibration)
+                        # 1  Have initial guess, will optimize
+                        # 2  Don't know extrinsic parameters
+
+# D435i: Left IR camera to IMU transform (approximate - will be optimized)
+body_T_cam0: !!opencv-matrix
+   rows: 4
+   cols: 4
+   dt: d
+   data: [1.0, 0.0, 0.0, 0.0,
+          0.0, 1.0, 0.0, 0.0,
+          0.0, 0.0, 1.0, 0.0,
+          0.0, 0.0, 0.0, 1.0]
+
+# D435i: Right IR camera (baseline ~50mm from left)
+body_T_cam1: !!opencv-matrix
+   rows: 4
+   cols: 4
+   dt: d
+   data: [1.0, 0.0, 0.0, 0.05,
+          0.0, 1.0, 0.0, 0.0,
+          0.0, 0.0, 1.0, 0.0,
+          0.0, 0.0, 0.0, 1.0]
+
+#Multiple thread support
+multiple_thread: 1
+
+#performance optimization
+use_gpu: 0
+use_gpu_acc_flow: 0
+
+#feature tracker parameters
+max_cnt: 250            # max feature number in feature tracking
+min_dist: 20            # min distance between two features
+freq: 10                # frequency (Hz) of publish tracking result
+F_threshold: 1.5        # ransac threshold (pixel)
+show_track: 1           # publish tracking image as topic
+flow_back: 1            # perform forward and backward optical flow
+
+#optimization parameters
+max_solver_time: 0.04   # max solver iteration time (ms)
+max_num_iterations: 8   # max solver iterations
+keyframe_parallax: 10.0 # keyframe selection threshold (pixel)
+
+#imu parameters (D435i typical values)
+acc_n: 0.1           # accelerometer measurement noise standard deviation
+gyr_n: 0.01          # gyroscope measurement noise standard deviation
+acc_w: 0.0002        # accelerometer bias random walk noise standard deviation
+gyr_w: 2.0e-5        # gyroscope bias random walk noise standard deviation
+g_norm: 9.8          # gravity magnitude
+
+#unsynchronization parameters
+estimate_td: 1       # online estimate time offset between camera and imu
+td: 0.0              # initial value of time offset. unit: s
+
+#loop closure parameters
+loop_closure: 0                     # enable loop closure
+load_previous_pose_graph: 0         # load and reuse previous pose graph
+pose_graph_save_path: "/tmp/vins_output/pose_graph/"
+save_image: 1                       # save image in pose graph
