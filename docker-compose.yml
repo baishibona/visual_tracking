@@ -7,7 +7,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: bonaiserve/visual_tracking:latest
+      platforms:
+        - linux/arm64
+    image: bonaiserve/visual_tracking:arm64
     container_name: vins_orbbec
     privileged: true
     network_mode: host
