@@ -63,7 +63,7 @@ colcon build --packages-select vins
 ```bash
 cd ~/ros2_ws
 source /opt/ros/humble/setup.bash
-colcon build --packages-select vins_orbbec_launch
+colcon build --packages-select visualtracking
 source install/setup.bash
 ```
 
@@ -92,7 +92,7 @@ Run the calibration extraction script:
 ros2 launch orbbec_camera gemini_330_series.launch.py
 
 # In another terminal
-cd ~/ros2_ws/src/vins_orbbec_launch/config
+cd ~/ros2_ws/src/visualtracking/config
 ./extract_camera_info.sh camera
 ```
 
@@ -108,13 +108,13 @@ Key values to extract:
 Once you have VINS-Fusion installed and calibration configured:
 
 ```bash
-ros2 launch vins_orbbec_launch vins_orbbec.launch.py
+ros2 launch visualtracking vins_orbbec.launch.py
 ```
 
 With custom camera namespace:
 
 ```bash
-ros2 launch vins_orbbec_launch vins_orbbec.launch.py camera_name:=my_camera
+ros2 launch visualtracking vins_orbbec.launch.py camera_name:=my_camera
 ```
 
 ## Configuration

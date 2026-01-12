@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>vins_orbbec_launch</name>
+  <name>visualtracking</name>
   <version>1.0.0</version>
-  <description>Launch files for VINS-Fusion with Orbbec cameras</description>
+  <description>Launch files for VINS-Fusion visual tracking with Orbbec and RealSense cameras</description>
   <maintainer email="user@example.com">bona</maintainer>
   <license>MIT</license>
 

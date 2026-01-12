@@ -55,6 +55,12 @@ install(
   DESTINATION lib/${PROJECT_NAME}
 )
 
+# Install support files (vocabulary and BRIEF pattern)
+install(
+  DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../support_files
+  DESTINATION share
+)
+
 
 
 #install(TARGETS

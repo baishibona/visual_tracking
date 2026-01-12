@@ -4,9 +4,9 @@
 imu: 1
 num_of_cam: 2
 
-imu_topic: "/camera/imu"
-image0_topic: "/camera/infra1/image_rect_raw"
-image1_topic: "/camera/infra2/image_rect_raw"
+imu_topic: "/camera/camera/imu"
+image0_topic: "/camera/camera/infra1/image_rect_raw"
+image1_topic: "/camera/camera/infra2/image_rect_raw"
 output_path: "/tmp/vins_output/"
 
 cam0_calib: "realsense_left_camera.yaml"
@@ -71,7 +71,7 @@ estimate_td: 1       # online estimate time offset between camera and imu
 td: 0.0              # initial value of time offset. unit: s
 
 #loop closure parameters
-loop_closure: 0                     # enable loop closure
+loop_closure: 1                     # enable loop closure
 load_previous_pose_graph: 0         # load and reuse previous pose graph
 pose_graph_save_path: "/tmp/vins_output/pose_graph/"
 save_image: 1                       # save image in pose graph

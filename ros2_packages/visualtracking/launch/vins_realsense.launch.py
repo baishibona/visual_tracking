@@ -10,7 +10,7 @@ from launch_ros.actions import Node
 
 def launch_setup(context, *args, **kwargs):
     # Get package directories
-    vins_launch_dir = get_package_share_directory('vins_orbbec_launch')
+    vins_launch_dir = get_package_share_directory('visualtracking')
 
     # Launch configuration variables
     camera_name = LaunchConfiguration('camera_name').perform(context)
@@ -18,10 +18,10 @@ def launch_setup(context, *args, **kwargs):
 
     # Default VINS config if not specified
     if not vins_config_file:
-        vins_config_file = os.path.join(vins_launch_dir, 'config', 'realsense_d435_config.yaml')
+        vins_config_file = os.path.join(vins_launch_dir, 'config', 'realsense_d435i_config.yaml')
 
-    # RealSense camera node with direct parameters
-    # Topics will be: /camera/infra1/image_rect_raw, etc.
+    # RealSense D435i camera node with IMU enabled
+    # Topics: /camera/camera/infra1/image_rect_raw, /camera/camera/imu
     realsense_node = Node(
         package='realsense2_camera',
         executable='realsense2_camera_node',
@@ -40,11 +40,16 @@ def launch_setup(context, *args, **kwargs):
             'enable_depth': False,
             'enable_infra1': True,
             'enable_infra2': True,
-            'enable_gyro': False,
-            'enable_accel': False,
+            'enable_gyro': True,
+            'enable_accel': True,
 
             # Stream profiles
             'depth_module.infra_profile': '640x480x30',
+            'gyro_fps': 200,
+            'accel_fps': 200,
+
+            # IMU: unite accel and gyro into single /imu topic
+            'unite_imu_method': 2,  # 2 = linear interpolation
 
             # IR projector OFF
             'depth_module.emitter_enabled': False,
@@ -66,6 +71,15 @@ def launch_setup(context, *args, **kwargs):
         arguments=[vins_config_file],
     )
 
+    # Loop Fusion node (for loop closure detection and pose graph optimization)
+    loop_fusion_node = Node(
+        package='loop_fusion',
+        executable='loop_fusion_node',
+        name='loop_fusion',
+        output='screen',
+        arguments=[vins_config_file],
+    )
+
     # Static TF: world -> odom
     static_tf_world = Node(
         package='tf2_ros',
@@ -77,6 +91,7 @@ def launch_setup(context, *args, **kwargs):
     return [
         realsense_node,
         vins_node,
+        loop_fusion_node,
         static_tf_world,
     ]
 

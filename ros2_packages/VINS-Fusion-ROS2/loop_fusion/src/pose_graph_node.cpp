@@ -506,10 +506,10 @@ int main(int argc, char **argv)
     pub_odometry_rect      = n->create_publisher<nav_msgs::msg::Odometry>("odometry_rect", 1000);
 
     std::thread measurement_process;
-    std::thread keyboard_command_process;
+    // std::thread keyboard_command_process;  // Disabled - getchar() fails in non-interactive launch
 
     measurement_process = std::thread(process);
-    keyboard_command_process = std::thread(command);
+    // keyboard_command_process = std::thread(command);  // Disabled for Docker/launch compatibility
     
     rclcpp::spin(n);
 

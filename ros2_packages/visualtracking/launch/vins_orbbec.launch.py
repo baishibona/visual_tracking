@@ -12,7 +12,7 @@ from launch_ros.substitutions import FindPackageShare
 
 def launch_setup(context, *args, **kwargs):
     # Get package directories
-    vins_launch_dir = get_package_share_directory('vins_orbbec_launch')
+    vins_launch_dir = get_package_share_directory('visualtracking')
     orbbec_camera_dir = get_package_share_directory('orbbec_camera')
 
     # Launch configuration variables
@@ -87,11 +87,36 @@ def launch_setup(context, *args, **kwargs):
         arguments=[vins_config_file],
     )
 
-    # Return launch actions
-    return [
+    # Loop Fusion node (for loop closure detection and pose graph optimization)
+    loop_fusion_node = Node(
+        package='loop_fusion',
+        executable='loop_fusion_node',
+        name='loop_fusion',
+        output='screen',
+        arguments=[vins_config_file],
+    )
+
+    # Build launch actions
+    launch_actions = [
         orbbec_camera_launch,
         vins_node,
+        loop_fusion_node,
     ]
+
+    # Optionally add RViz2
+    enable_rviz = LaunchConfiguration('enable_rviz').perform(context)
+    if enable_rviz.lower() == 'true':
+        rviz_config_file = os.path.join(vins_launch_dir, 'rviz', 'vins_visualization.rviz')
+        rviz_node = Node(
+            package='rviz2',
+            executable='rviz2',
+            name='rviz2',
+            output='screen',
+            arguments=['-d', rviz_config_file],
+        )
+        launch_actions.append(rviz_node)
+
+    return launch_actions
 
 
 def generate_launch_description():
@@ -105,6 +130,11 @@ def generate_launch_description():
             'vins_config_file',
             default_value='',
             description='Path to VINS configuration YAML file'
+        ),
+        DeclareLaunchArgument(
+            'enable_rviz',
+            default_value='false',
+            description='Enable RViz2 visualization'
         ),
         OpaqueFunction(function=launch_setup)
     ])

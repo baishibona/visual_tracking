@@ -59,7 +59,7 @@ max_num_iterations: 8   # max solver iterations
 keyframe_parallax: 10.0 # keyframe selection threshold (pixel)
 
 #loop closure parameters
-loop_closure: 0                     # enable loop closure
+loop_closure: 1                     # enable loop closure
 load_previous_pose_graph: 0         # load and reuse previous pose graph
 pose_graph_save_path: "/tmp/vins_output/pose_graph/"
 save_image: 1                       # save image in pose graph

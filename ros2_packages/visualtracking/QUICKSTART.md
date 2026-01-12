@@ -29,7 +29,7 @@ source install/setup.bash
 ```bash
 # Terminal 1: Launch camera
 source ~/ros2_ws/install/setup.bash
-ros2 launch vins_orbbec_launch orbbec_test.launch.py
+ros2 launch visualtracking orbbec_test.launch.py
 
 # Terminal 2: Check topics
 ros2 topic list
@@ -45,10 +45,10 @@ ros2 run rqt_image_view rqt_image_view
 
 ```bash
 # Terminal 1: Keep camera running
-ros2 launch vins_orbbec_launch orbbec_test.launch.py
+ros2 launch visualtracking orbbec_test.launch.py
 
 # Terminal 2: Extract calibration
-cd ~/ros2_ws/src/vins_orbbec_launch/config
+cd ~/ros2_ws/src/visualtracking/config
 ./extract_camera_info.sh camera
 ```
 
@@ -68,7 +68,7 @@ source install/setup.bash
 
 ```bash
 source ~/ros2_ws/install/setup.bash
-ros2 launch vins_orbbec_launch vins_orbbec.launch.py
+ros2 launch visualtracking vins_orbbec.launch.py
 ```
 
 ## Troubleshooting
