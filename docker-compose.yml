@@ -7,7 +7,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: iserve/tracking:latest
+    image: bonaiserve/visual_tracking:latest
     container_name: vins_orbbec
     privileged: true
     network_mode: host
@@ -43,7 +43,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: iserve/tracking:latest
+    image: bonaiserve/visual_tracking:latest
     container_name: vins_realsense
     privileged: true
     network_mode: host
@@ -79,7 +79,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: iserve/tracking:latest
+    image: bonaiserve/visual_tracking:latest
     container_name: vins_dev
     privileged: true
     network_mode: host

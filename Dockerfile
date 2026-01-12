@@ -83,7 +83,7 @@ RUN wget http://ceres-solver.org/ceres-solver-2.1.0.tar.gz && \
     tar -xzf ceres-solver-2.1.0.tar.gz && \
     cd ceres-solver-2.1.0 && \
     mkdir build && cd build && \
-    cmake .. && \
+    cmake .. -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF -DBUILD_BENCHMARKS=OFF && \
     make -j$(nproc) && \
     make install && \
     rm -rf /tmp/ceres-solver-2.1.0*
@@ -94,19 +94,19 @@ RUN wget http://ceres-solver.org/ceres-solver-2.1.0.tar.gz && \
 RUN mkdir -p /ros2_ws/src
 WORKDIR /ros2_ws
 
-# -- Clone External Dependencies --
+# -- Clone External Dependencies (shallow clone to save space) --
 # backward_ros: Pretty stack traces for debugging crashes (required by Orbbec SDK)
-RUN git clone https://github.com/pal-robotics/backward_ros.git src/backward_ros
+RUN git clone --depth 1 https://github.com/pal-robotics/backward_ros.git src/backward_ros
 
 # OrbbecSDK_ROS2: Official ROS2 wrapper for Orbbec depth cameras
-RUN git clone https://github.com/orbbec/OrbbecSDK_ROS2.git src/OrbbecSDK_ROS2
+RUN git clone --depth 1 https://github.com/orbbec/OrbbecSDK_ROS2.git src/OrbbecSDK_ROS2
 
 # -- Copy Local Packages --
 # VINS-Fusion-ROS2: Visual-Inertial SLAM system (customized version)
 COPY ros2_packages/VINS-Fusion-ROS2 src/VINS-Fusion-ROS2
 
-# vins_orbbec_launch: Launch files and configs for Orbbec + VINS integration
-COPY ros2_packages/vins_orbbec_launch src/vins_orbbec_launch
+# visualtracking: Launch files and configs for Orbbec/RealSense + VINS integration
+COPY ros2_packages/visualtracking src/visualtracking
 
 # =============================================================================
 # SECTION 5: BUILD ROS2 PACKAGES
@@ -127,8 +127,12 @@ RUN . /opt/ros/humble/setup.sh && \
 # Step 3: Build VINS-Fusion packages (depends on Ceres, Boost, ROS2 msgs)
 RUN . /opt/ros/humble/setup.sh && \
     . install/setup.sh && \
-    colcon build --packages-select camera_models loop_fusion vins vins_orbbec_launch \
+    colcon build --packages-select camera_models loop_fusion vins visualtracking \
                  --cmake-args -DCMAKE_BUILD_TYPE=Release
+
+# Step 4: Clean up build artifacts to reduce image size
+# Only install/ directory is needed at runtime
+RUN rm -rf /ros2_ws/build /ros2_ws/log /ros2_ws/src
 
 # =============================================================================
 # SECTION 6: ENTRYPOINT SCRIPT
@@ -150,7 +154,7 @@ if [ $# -eq 0 ]; then
     ros2 run foxglove_bridge foxglove_bridge --ros-args -p port:=8765 &
 
     echo "Starting VINS-Fusion with Orbbec camera..."
-    ros2 launch vins_orbbec_launch vins_orbbec.launch.py &
+    ros2 launch visualtracking vins_orbbec.launch.py &
     LAUNCH_PID=$!
 
     # Workaround: Toggle IR streams to initialize data flow

@@ -5,7 +5,7 @@
 This Docker setup provides a complete ROS2 Humble environment with:
 - Orbbec SDK ROS2 driver
 - VINS-Fusion ROS2 (with Humble compatibility fixes)
-- vins_orbbec_launch package
+- visualtracking package
 - All dependencies (Ceres Solver, etc.)
 
 ## Quick Start
@@ -22,7 +22,7 @@ This will:
 - Build the Docker image with all dependencies
 - Compile Orbbec driver
 - Compile VINS-Fusion
-- Build vins_orbbec_launch package
+- Build visualtracking package
 
 ### 2. Run the container
 
@@ -42,10 +42,10 @@ Inside the container:
 
 ```bash
 # Test camera only
-ros2 launch vins_orbbec_launch orbbec_test.launch.py
+ros2 launch visualtracking orbbec_test.launch.py
 
 # Launch VINS with camera
-ros2 launch vins_orbbec_launch vins_orbbec.launch.py
+ros2 launch visualtracking vins_orbbec.launch.py
 ```
 
 ### 5. Visualize in RViz2
@@ -54,7 +54,7 @@ In another terminal:
 
 ```bash
 docker exec -it vins_orbbec bash
-rviz2 -d /ros2_ws/install/vins_orbbec_launch/share/vins_orbbec_launch/rviz/vins_visualization.rviz
+rviz2 -d /ros2_ws/install/visualtracking/share/visualtracking/rviz/vins_visualization.rviz
 ```
 
 ## Container Management
@@ -94,12 +94,12 @@ sudo bash install_udev_rules.sh
 
 ## Development
 
-The `vins_orbbec_launch` package is mounted from the host:
-- Edit files on host: `~/ros2_ws/src/vins_orbbec_launch/`
+The `visualtracking` package is mounted from the host:
+- Edit files on host: `~/ros2_ws/src/visualtracking/`
 - Rebuild inside container:
   ```bash
   cd /ros2_ws
-  colcon build --packages-select vins_orbbec_launch
+  colcon build --packages-select visualtracking
   source install/setup.bash
   ```
 
