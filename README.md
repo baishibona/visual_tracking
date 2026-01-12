@@ -1,42 +1,51 @@
-# iServe Tracking - VINS-Fusion + Orbbec Docker Environment
+# Visual Tracking - VINS-Fusion Docker Environment
 
-**Docker Image:** `iserve/tracking:latest`
+**Docker Image:** `bonaiserve/visual_tracking:latest`
 
 This Docker setup provides a complete ROS2 Humble environment with:
 - Orbbec SDK ROS2 driver
+- RealSense SDK ROS2 driver
 - VINS-Fusion ROS2 (with Humble compatibility fixes)
 - visualtracking package
 - All dependencies (Ceres Solver, etc.)
 
 ## Quick Start
 
-### 1. Build the Docker image
+### 1. Pull or Build the Docker image
 
+**Pull from Docker Hub:**
 ```bash
-cd ~/orbbec_workspace/docker
-chmod +x build.sh run.sh
-./build.sh
+docker pull bonaiserve/visual_tracking:latest
 ```
 
-This will:
-- Build the Docker image with all dependencies
-- Compile Orbbec driver
-- Compile VINS-Fusion
-- Build visualtracking package
+**Or build locally:**
+```bash
+docker compose build
+```
 
 ### 2. Run the container
 
 ```bash
-./run.sh
+# Orbbec camera
+docker compose up orbbec
+
+# RealSense camera
+docker compose up realsense
+
+# RealSense stereo (no IMU)
+docker compose up realsense_stereo
+
+# Development shell
+docker compose run --rm dev
 ```
 
 ### 3. Access the container
 
 ```bash
-docker exec -it iserve_tracking bash
+docker exec -it vins_orbbec bash
 ```
 
-### 4. Launch VINS with Orbbec camera
+### 4. Launch VINS with camera
 
 Inside the container:
 
@@ -48,35 +57,26 @@ ros2 launch visualtracking orbbec_test.launch.py
 ros2 launch visualtracking vins_orbbec.launch.py
 ```
 
-### 5. Visualize in RViz2
-
-In another terminal:
-
-```bash
-docker exec -it vins_orbbec bash
-rviz2 -d /ros2_ws/install/visualtracking/share/visualtracking/rviz/vins_visualization.rviz
-```
-
 ## Container Management
 
 **Start container:**
 ```bash
-docker-compose up -d
+docker compose up -d orbbec
 ```
 
 **Stop container:**
 ```bash
-docker-compose down
+docker compose down
 ```
 
 **View logs:**
 ```bash
-docker-compose logs -f
+docker compose logs -f
 ```
 
 **Rebuild after changes:**
 ```bash
-docker-compose build --no-cache
+docker compose build --no-cache
 ```
 
 ## Accessing Camera
@@ -86,28 +86,10 @@ The container runs in privileged mode with:
 - Host network mode for ROS2 communication
 - USB devices passed through
 
-Make sure udev rules are installed on the host:
-```bash
-cd ~/orbbec_workspace/OrbbecViewer_v1.10.27_202509260133_linux_x64_release/script
-sudo bash install_udev_rules.sh
-```
-
-## Development
-
-The `visualtracking` package is mounted from the host:
-- Edit files on host: `~/ros2_ws/src/visualtracking/`
-- Rebuild inside container:
-  ```bash
-  cd /ros2_ws
-  colcon build --packages-select visualtracking
-  source install/setup.bash
-  ```
-
 ## Troubleshooting
 
 **Camera not found:**
-- Check USB connection: `lsusb | grep Orbbec`
-- Verify udev rules are installed on host
+- Check USB connection: `lsusb | grep Orbbec` or `lsusb | grep RealSense`
 - Replug camera or restart container
 
 **GUI not working:**
