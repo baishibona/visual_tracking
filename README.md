@@ -99,3 +99,25 @@ The container runs in privileged mode with:
 **ROS2 nodes not communicating:**
 - Container uses host network mode
 - Check ROS_DOMAIN_ID matches (default: 0)
+
+## Publishing to Docker Hub
+
+**Tag and push an image:**
+```bash
+# Tag with architecture
+docker tag bonaiserve/visual_tracking:latest bonaiserve/visual_tracking:x86
+docker push bonaiserve/visual_tracking:x86
+
+# For ARM builds
+docker tag bonaiserve/visual_tracking:latest bonaiserve/visual_tracking:arm64
+docker push bonaiserve/visual_tracking:arm64
+```
+
+**Create multi-arch manifest:**
+```bash
+docker manifest create bonaiserve/visual_tracking:latest \
+    bonaiserve/visual_tracking:x86 \
+    bonaiserve/visual_tracking:arm64
+
+docker manifest push bonaiserve/visual_tracking:latest
+```
