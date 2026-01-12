@@ -121,3 +121,14 @@ docker manifest create bonaiserve/visual_tracking:latest \
 
 docker manifest push bonaiserve/visual_tracking:latest
 ```
+
+**Update existing manifest (e.g., add arm64 later):**
+```bash
+docker push bonaiserve/visual_tracking:arm64
+
+docker manifest create --amend bonaiserve/visual_tracking:latest \
+    bonaiserve/visual_tracking:x86 \
+    bonaiserve/visual_tracking:arm64
+
+docker manifest push bonaiserve/visual_tracking:latest
+```
